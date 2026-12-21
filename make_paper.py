@@ -141,7 +141,9 @@ def fetch_newsletters(cfg_nl, hours):
                 subj = str(email.header.make_header(email.header.decode_header(msg["Subject"] or "")))
                 subj = re.sub(r"^[^\w\"'$]+", "", subj).strip()
                 name = email.utils.parseaddr(str(email.header.make_header(email.header.decode_header(msg["From"] or ""))))[0].strip(" \u2013-") or sender
-                items.append({"title": subj, "summary": f"{name}: {_lede(_text_of(msg))}"[:400]})
+                name = re.sub(r"=\?[^?]+\?[bBqQ]\?[^?]*\?=", "", name).strip(" \u2013-") or sender
+                lede = _lede(_text_of(msg)).replace("*", "").replace("__", "")
+                items.append({"title": subj, "summary": f"{name}: {lede}"[:400]})
         if items: out.append({"name": sec["name"], "items": items})
     M.logout()
     return out
