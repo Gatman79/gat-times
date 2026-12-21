@@ -1,0 +1,25 @@
+name: Print The Gat Times
+on:
+  schedule:
+    - cron: "40 13 * * *"   # 5:40 AM Vancouver (PST) - morning edition
+    - cron: "40 19 * * *"   # 11:40 AM - midday refresh
+    - cron: "40 1 * * *"    # 5:40 PM - evening refresh (also builds tonight's clock page)
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  print:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y fonts-dejavu-core && pip install pillow
+      - run: python3 make_paper.py config.json
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+      - run: |
+          git config user.name "gat-times-bot"
+          git config user.email "gat-times-bot@users.noreply.github.com"
+          git add out
+          git commit -m "Edition $(date -u +%F-%H%M)" || echo "no change"
+          git push
