@@ -78,6 +78,8 @@ def resolve_google(link):
         log("gnews decode failed", e)
     return link
 
+ART_JUNK = re.compile(r"(cookies?\b|we use cookies|your browser|enable javascript|sign up for (our|the)|subscribe (now|today|to our)|newsletter sign|all rights reserved|click here|advertisement$|^share this|^follow us)", re.I)
+
 def extract_article(story):
     """Fill story['body'] (list of paragraphs) with the article's full text, if the site allows it."""
     try:
@@ -87,7 +89,7 @@ def extract_article(story):
         downloaded = trafilatura.fetch_url(url)
         text = trafilatura.extract(downloaded, include_comments=False, include_tables=False, favor_precision=True) if downloaded else None
         if text:
-            paras = [p.strip() for p in text.split("\n") if len(p.strip()) > 1]
+            paras = [p.strip() for p in text.split("\n") if len(p.strip()) > 1 and not ART_JUNK.search(p)]
             if sum(len(p) for p in paras) > 400:
                 story["body"] = paras[:80]
                 if not story["dek"]: story["dek"] = paras[0][:300]
@@ -277,7 +279,7 @@ def render_article(book, story, section_name, back_to):
     if story.get("summary"): blocks.append(("summary", story["summary"]))
     paras = story["body"] or ([story["dek"]] if story["dek"] else [])
     if not story["body"]:
-        paras = paras + ["(The full text of this story wasn't available to print. " + (f"Source: {story['link']}" if story["link"] else "") + ")"]
+        paras = paras + [f"(The full story is behind {story['source'] or 'the publisher'}'s website and couldn't be printed.)"]
     for p in paras: blocks.append(("para", p))
     pages, img, d, y = [], *new_page(section_name)
     bottom = H - 80
