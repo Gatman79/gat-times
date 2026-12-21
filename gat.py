@@ -302,7 +302,8 @@ def render_article(book, story, section_name, back_to):
             dd = ImageDraw.Draw(im); pf = F("DejaVuSans.ttf", 20); t = f"{i + 1} / {len(pages)}"
             dd.text(((W - dd.textlength(t, font=pf)) / 2, H - 92), t, font=pf, fill=80)
         book.add(pid, im); ids.append(pid)
-        book.tap(pid, (0, 0, W, 130), "front"); book.tap(pid, (0, H - 70, W // 3, H), back_to)
+        book.tap(pid, (0, 0, W, 130), "front"); book.tap(pid, (0, H - 90, W // 3, H), back_to)
+        book.tap(pid, (W // 3, H - 90, 2 * W // 3, H), "front")
         book.tap(pid, (0, 130, W // 4, H - 70), ids[i - 1] if i else back_to)
     for i, pid in enumerate(ids):   # next-page zone: right side of screen
         nxt = ids[i + 1] if i + 1 < len(ids) else back_to
@@ -332,7 +333,7 @@ def render_section(book, sec, n_sec):
     for box, s in regions:
         s["pid"] = f"a{s['id_num']}"
         book.tap(pid, box, s["pid"])
-    book.tap(pid, (0, H - 70, W // 3, H), "front")
+    book.tap(pid, (0, H - 90, 2 * W // 3, H), "front")
     return pid, [s for _, s in regions]
 
 def render_front(book, sections, nl_sections, edit, weather, quote, stocks):
