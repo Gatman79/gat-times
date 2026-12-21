@@ -1,0 +1,118 @@
+{
+  "paper_name": "The Gat Times",
+  "tagline": "LANGLEY EDITION",
+  "timezone": "America/Vancouver",
+  "width": 1264,
+  "height": 1680,
+  "max_age_hours": 30,
+  "output_dir": "out",
+  "sample_file": "sample_data.json",
+  "weather": {
+    "lat": 49.1044,
+    "lon": -122.6604,
+    "timezone": "America/Vancouver"
+  },
+  "stocks": [
+    [
+      "Loblaw",
+      "L.TO"
+    ],
+    [
+      "TSX Composite",
+      "^GSPTSE"
+    ],
+    [
+      "US$1 in CAD",
+      "USDCAD=X"
+    ]
+  ],
+  "countdowns": [
+    {
+      "name": "Christmas",
+      "date": "2026-12-25",
+      "yearly": true
+    },
+    {
+      "name": "Gabe's birthday",
+      "date": "1979-07-13",
+      "yearly": true
+    },
+    {
+      "name": "New Year's Day",
+      "date": "2027-01-01",
+      "yearly": true
+    },
+    {
+      "name": "Everest Base Camp trek (50th)",
+      "date": "2029-07-13"
+    }
+  ],
+  "feeds": [
+    {
+      "name": "Langley & Fraser Valley",
+      "urls": [
+        "https://news.google.com/rss/search?q=Langley+BC+when:2d&hl=en-CA&gl=CA&ceid=CA:en",
+        "https://news.google.com/rss/search?q=%22Fraser+Valley%22+when:2d&hl=en-CA&gl=CA&ceid=CA:en"
+      ]
+    },
+    {
+      "name": "Vancouver & B.C.",
+      "urls": [
+        "https://www.cbc.ca/webfeed/rss/rss-canada-britishcolumbia"
+      ]
+    },
+    {
+      "name": "World",
+      "urls": [
+        "https://www.cbc.ca/webfeed/rss/rss-world"
+      ]
+    },
+    {
+      "name": "Tech & Gadgets",
+      "urls": [
+        "https://www.theverge.com/rss/index.xml"
+      ]
+    }
+  ],
+  "newsletters": {
+    "sections": [
+      {
+        "name": "AI Briefing",
+        "senders": [
+          "superhuman@mail.joinsuperhuman.ai",
+          "crew@technews.therundown.ai",
+          "theaifield@mail.beehiiv.com",
+          "latestly-ai@mail.beehiiv.com"
+        ]
+      },
+      {
+        "name": "Ideas",
+        "senders": [
+          "newsletter@farnamstreetblog.com",
+          "recomendo@substack.com",
+          "sketchplanations@substack.com"
+        ]
+      },
+      {
+        "name": "Side Hustle & Travel",
+        "senders": [
+          "chris-koerner@mail.beehiiv.com",
+          "newsletter@deals.flytrippers.com",
+          "nomadico@substack.com"
+        ]
+      },
+      {
+        "name": "Shop Tales",
+        "senders": [
+          "garstips@substack.com"
+        ]
+      },
+      {
+        "name": "Fact of the Day",
+        "senders": [
+          "hello@sunrisestat.com"
+        ]
+      }
+    ]
+  }
+}
