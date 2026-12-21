@@ -122,7 +122,8 @@ def _lede(text):
     return ""
 
 def fetch_newsletters(cfg_nl, hours):
-    user, pw = os.environ.get("GMAIL_USER"), os.environ.get("GMAIL_APP_PASSWORD")
+    user = (os.environ.get("GMAIL_USER") or "").strip()
+    pw = re.sub(r"\s+", "", os.environ.get("GMAIL_APP_PASSWORD") or "")
     if not (user and pw): print("no Gmail credentials; skipping newsletters", file=sys.stderr); return []
     since = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(hours=hours)
     M = imaplib.IMAP4_SSL("imap.gmail.com"); M.login(user, pw); M.select('"[Gmail]/All Mail"', readonly=True)
