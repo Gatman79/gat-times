@@ -113,14 +113,37 @@ def fetch_weather():
 def fetch_quote():
     j = json.loads(get("https://zenquotes.io/api/today")); return {"q": j[0]["q"], "a": j[0]["a"]}
 
+GOOGLE_SYM = {"L.TO": "L:TSE", "^GSPTSE": "OSPTX:INDEXTSI", "USDCAD=X": "USD-CAD"}
+def _yahoo(sym):
+    for host in ("query2", "query1"):
+        try:
+            j = json.loads(get(f"https://{host}.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}?range=5d&interval=1d"))
+            r = j["chart"]["result"][0]
+            closes = [x for x in r["indicators"]["quote"][0]["close"] if x is not None]
+            last = r["meta"].get("regularMarketPrice", closes[-1])
+            prev = r["meta"].get("chartPreviousClose") if len(closes) < 2 else closes[-2]
+            return last, prev
+        except Exception as e: err = e
+    raise err
+def _google(sym):
+    t = get(f"https://www.google.com/finance/quote/{GOOGLE_SYM.get(sym, sym)}?hl=en").decode("utf-8", "replace")
+    last = float(re.search(r'data-last-price="([0-9.]+)"', t).group(1))
+    m = re.search(r"Previous close.{0,400}?>\$?([0-9,]+\.[0-9]+)<", t, re.S)
+    return last, float(m.group(1).replace(",", "")) if m else last
+def _boc_usdcad():
+    j = json.loads(get("https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json?recent=2"))
+    v = [float(o["FXUSDCAD"]["v"]) for o in j["observations"]]
+    return v[-1], v[-2] if len(v) > 1 else v[-1]
 def fetch_stocks():
     out = []
     for label, sym in CFG.get("stocks", []):
-        j = json.loads(get(f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}?range=5d&interval=1d"))
-        r = j["chart"]["result"][0]
-        closes = [x for x in r["indicators"]["quote"][0]["close"] if x is not None]
-        last = r["meta"].get("regularMarketPrice", closes[-1]); prev = closes[-2] if len(closes) > 1 else last
-        out.append({"label": label, "price": last, "chg": (last - prev) / prev * 100 if prev else 0})
+        tries = [_yahoo, _google] + ([_boc_usdcad] if sym == "USDCAD=X" else [])
+        for fn in tries:
+            try:
+                last, prev = fn(sym) if fn is not _boc_usdcad else fn()
+                out.append({"label": label, "price": last, "chg": (last - prev) / prev * 100 if prev else 0}); break
+            except Exception as e: log(f"stock {sym} via {fn.__name__} failed: {e}")
+    if not out: raise RuntimeError("no stock source worked")
     return out
 
 # --- newsletters (Gmail over IMAP, read-only)
@@ -407,8 +430,12 @@ def render_front(book, sections, nl_sections, edit, weather, quote, stocks):
         while d.textlength(lab, font=bf) > bw - 20: lab = lab[:-1]
         d.text((x + (bw - d.textlength(lab, font=bf)) / 2, yy + 15), lab, font=bf, fill=0)
         book.tap("front", (x, yy, x + bw, yy + bh), target)
-    hf = F("DejaVuSans.ttf", 18); hint = f"Printed {NOW.strftime('%-I:%M %p')} · tap a story or section · right edge = next page"
-    d.text(((W - d.textlength(hint, font=hf)) / 2, H - 40), hint, font=hf, fill=80)
+    xf = F("DejaVuSans-Bold.ttf", 22); xl = "✕ CLOSE PAPER"
+    d.rectangle([m, H - 58, m + d.textlength(xl, font=xf) + 30, H - 14], outline=0, width=2)
+    d.text((m + 15, H - 50), xl, font=xf, fill=0)
+    book.map.insert(0, ("front", 0, H - 64, W // 3, H, "exit"))
+    hf = F("DejaVuSans.ttf", 18); hint = f"Printed {NOW.strftime('%-I:%M %p')} · power button = sleep"
+    d.text((W - m - d.textlength(hint, font=hf), H - 46), hint, font=hf, fill=80)
     book.add("front", img)
     book.order.insert(0, book.order.pop())   # front is first in reading order
 
