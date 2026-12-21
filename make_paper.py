@@ -118,7 +118,7 @@ JUNK = re.compile(r"(read online|view in browser|unsubscribe|sponsored|together 
 def _lede(text):
     for para in re.split(r"\n", text):
         para = re.sub(r"[\u034f\u200c\u200b\xa0]+", " ", para); para = re.sub(r"\s+", " ", para).strip()
-        if len(para) > 70 and not JUNK.search(para): return para
+        if len(para) > 70 and not JUNK.search(para): return para.replace("**", "").replace("__", "")
     return ""
 
 def fetch_newsletters(cfg_nl, hours):
@@ -140,7 +140,7 @@ def fetch_newsletters(cfg_nl, hours):
                 except Exception: pass
                 subj = str(email.header.make_header(email.header.decode_header(msg["Subject"] or "")))
                 subj = re.sub(r"^[^\w\"'$]+", "", subj).strip()
-                name = email.utils.parseaddr(msg["From"])[0] or sender
+                name = email.utils.parseaddr(str(email.header.make_header(email.header.decode_header(msg["From"] or ""))))[0].strip(" \u2013-") or sender
                 items.append({"title": subj, "summary": f"{name}: {_lede(_text_of(msg))}"[:400]})
         if items: out.append({"name": sec["name"], "items": items})
     M.logout()
