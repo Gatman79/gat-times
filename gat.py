@@ -53,11 +53,15 @@ def fetch_feed(url, limit, max_age_h):
         except Exception:
             pass
         source = ""
-        if "news.google.com" in url:
+        if "bing.com" in link and "url=" in link:   # Bing News wraps the real article URL
+            link = urllib.parse.parse_qs(urllib.parse.urlparse(link).query).get("url", [link])[0]
+            src = [e.text for e in it if e.tag.endswith("Source") and e.text]
+            source = src[0] if src else urllib.parse.urlparse(link).netloc.replace("www.", "")
+        elif "news.google.com" in url:
             m = re.match(r"(.*) - ([^-]{2,40})$", title)
             if m: title, source = m.group(1), m.group(2)
             desc = ""
-        else:
+        elif not source:
             source = urllib.parse.urlparse(link).netloc.replace("www.", "")
         if title:
             out.append({"title": title, "dek": desc, "link": link.strip(), "source": source, "body": []})

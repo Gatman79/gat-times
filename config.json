@@ -1,45 +1,116 @@
 {
   "paper_name": "The Morning Gat",
-  "tagline": "LANGLEY · EDITED FOR ONE READER",
+  "tagline": "LANGLEY \u00b7 EDITED FOR ONE READER",
   "timezone": "America/Vancouver",
   "width": 1264,
   "height": 1680,
   "max_age_hours": 30,
   "reader": {
     "about": "Gabe, a retail and supply-chain leader at Loblaw living in Langley, BC, who builds his own AI tools and apps on the side and chases Aeroplan status and travel deals.",
-    "interests": ["practical new AI tools and how to build with them", "travel deals and Aeroplan/points news, especially flights from YVR", "Langley and Fraser Valley news", "B.C. news", "major world news"]
+    "interests": [
+      "practical new AI tools and how to build with them",
+      "travel deals and Aeroplan/points news, especially flights from YVR",
+      "Langley and Fraser Valley news",
+      "B.C. news",
+      "major world news"
+    ]
   },
   "ai": {
     "model": "claude-haiku-5-5",
-    "monthly_cap_usd": 1.80,
-    "usd_per_mtok_in": 0.10,
-    "usd_per_mtok_out": 0.50,
+    "monthly_cap_usd": 1.8,
+    "usd_per_mtok_in": 0.1,
+    "usd_per_mtok_out": 0.5,
     "max_prompt_chars": 240000,
     "max_output_tokens": 4000,
     "chars_per_story": 1500
   },
-  "weather": {"lat": 49.1044, "lon": -122.6604},
-  "stocks": [["Loblaw", "L.TO"], ["TSX", "^GSPTSE"], ["US$1", "USDCAD=X"]],
+  "weather": {
+    "lat": 49.1044,
+    "lon": -122.6604
+  },
+  "stocks": [
+    [
+      "Loblaw",
+      "L.TO"
+    ],
+    [
+      "TSX",
+      "^GSPTSE"
+    ],
+    [
+      "US$1",
+      "USDCAD=X"
+    ]
+  ],
   "sections": [
-    {"name": "AI Tools & Building", "max": 6, "feeds": [
-      "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
-      "https://news.google.com/rss/search?q=%22AI+tool%22+OR+%22AI+agent%22+launch+when:1d&hl=en-CA&gl=CA&ceid=CA:en"]},
-    {"name": "Travel & Points", "max": 6, "feeds": [
-      "https://news.google.com/rss/search?q=Aeroplan+OR+%22Air+Canada%22+OR+YVR+when:2d&hl=en-CA&gl=CA&ceid=CA:en",
-      "https://news.google.com/rss/search?q=%22flight+deal%22+Vancouver+when:3d&hl=en-CA&gl=CA&ceid=CA:en"]},
-    {"name": "Langley & Fraser Valley", "max": 6, "feeds": [
-      "https://news.google.com/rss/search?q=Langley+BC+when:2d&hl=en-CA&gl=CA&ceid=CA:en",
-      "https://news.google.com/rss/search?q=%22Fraser+Valley%22+when:2d&hl=en-CA&gl=CA&ceid=CA:en"]},
-    {"name": "B.C.", "max": 6, "feeds": ["https://www.cbc.ca/webfeed/rss/rss-canada-britishcolumbia"]},
-    {"name": "World", "max": 5, "feeds": ["https://www.cbc.ca/webfeed/rss/rss-world"]}
+    {
+      "name": "AI Tools & Building",
+      "max": 6,
+      "feeds": [
+        "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
+        "https://www.bing.com/news/search?q=%22AI+tool%22+OR+%22AI+agent%22+launch&format=rss&qft=interval%3d%228%22"
+      ]
+    },
+    {
+      "name": "Travel & Points",
+      "max": 6,
+      "feeds": [
+        "https://www.bing.com/news/search?q=Aeroplan&format=rss&qft=interval%3d%228%22",
+        "https://www.bing.com/news/search?q=YVR+flights+deal&format=rss&qft=interval%3d%228%22",
+        "https://www.bing.com/news/search?q=%22Air+Canada%22&format=rss&qft=interval%3d%228%22"
+      ]
+    },
+    {
+      "name": "Langley & Fraser Valley",
+      "max": 6,
+      "feeds": [
+        "https://www.bing.com/news/search?q=Langley+BC&format=rss&qft=interval%3d%228%22",
+        "https://www.bing.com/news/search?q=%22Fraser+Valley%22+BC&format=rss&qft=interval%3d%228%22"
+      ]
+    },
+    {
+      "name": "B.C.",
+      "max": 6,
+      "feeds": [
+        "https://www.cbc.ca/webfeed/rss/rss-canada-britishcolumbia"
+      ]
+    },
+    {
+      "name": "World",
+      "max": 5,
+      "feeds": [
+        "https://www.cbc.ca/webfeed/rss/rss-world"
+      ]
+    }
   ],
   "newsletters": {
-    "AI Briefing": ["superhuman@mail.joinsuperhuman.ai", "crew@technews.therundown.ai", "theaifield@mail.beehiiv.com", "latestly-ai@mail.beehiiv.com"],
-    "Travel Deals": ["newsletter@deals.flytrippers.com", "nomadico@substack.com"],
-    "Ideas": ["newsletter@farnamstreetblog.com", "recomendo@substack.com", "sketchplanations@substack.com"],
-    "Side Hustle": ["chris-koerner@mail.beehiiv.com"],
-    "Shop Tales": ["garstips@substack.com"],
-    "Fact of the Day": ["hello@sunrisestat.com"]
+    "AI Briefing": [
+      "superhuman@mail.joinsuperhuman.ai",
+      "crew@technews.therundown.ai",
+      "theaifield@mail.beehiiv.com",
+      "latestly-ai@mail.beehiiv.com"
+    ],
+    "Travel Deals": [
+      "newsletter@deals.flytrippers.com",
+      "nomadico@substack.com"
+    ],
+    "Ideas": [
+      "newsletter@farnamstreetblog.com",
+      "recomendo@substack.com",
+      "sketchplanations@substack.com"
+    ],
+    "Side Hustle": [
+      "chris-koerner@mail.beehiiv.com"
+    ],
+    "Shop Tales": [
+      "garstips@substack.com"
+    ],
+    "Fact of the Day": [
+      "hello@sunrisestat.com"
+    ]
   },
-  "newsletter_into": {"AI Briefing": "AI Tools & Building", "Travel Deals": "Travel & Points"}
+  "newsletter_into": {
+    "AI Briefing": "AI Tools & Building",
+    "Travel Deals": "Travel & Points"
+  }
 }
