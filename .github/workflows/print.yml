@@ -1,9 +1,8 @@
 name: Print The Morning Gat
 on:
   schedule:                    # UTC. B.C. is UTC-7 all year. Off the hour on purpose: GitHub runs late at :00
-    - cron: "23 12 * * *"      # 5:23 AM
-    - cron: "43 18 * * *"      # 11:43 AM
-    - cron: "43 0 * * *"       # 5:43 PM
+    - cron: "23 12 * * *"      # 5:23 AM, the morning paper
+    - cron: "11 14 * * *"      # 7:11 AM, backup: does nothing if today's paper is already out
   workflow_dispatch:
 permissions:
   contents: write
@@ -13,30 +12,45 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - name: Already printed today?
+        id: today
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          have=$(gh api -H "Accept: application/vnd.github.raw+json" "repos/${{ github.repository }}/contents/out/edition.txt?ref=edition" 2>/dev/null | cut -c1-10 || true)
+          want=$(TZ=America/Vancouver date +%Y%m%d)
+          echo "latest edition: $have"
+          case "$have" in ${want}0[4-9]*) echo "done=yes" >> "$GITHUB_OUTPUT";; esac
       - uses: actions/checkout@v5
+        if: steps.today.outputs.done != 'yes'
       - uses: actions/setup-python@v6
+        if: steps.today.outputs.done != 'yes'
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements.txt
-      - run: python3 gat.py config.json
+      - if: steps.today.outputs.done != 'yes'
+        run: pip install -r requirements.txt
+      - if: steps.today.outputs.done != 'yes'
+        run: python3 gat.py config.json
         env:
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
       - name: Save spending and history first, so the budget cap can't be lost
-        if: always()
+        if: always() && steps.today.outputs.done != 'yes'
         run: |
           git config user.name "gat-times-bot"
           git config user.email "gat-times-bot@users.noreply.github.com"
           cp -r out /tmp/out-new                               # the paper itself is published separately, below
           git rm -rq --cached --ignore-unmatch out; rm -rf out
-          for f in usage.json seen.json; do [ -f $f ] && git add $f; done
+          for f in usage.json seen.json lessons.json; do [ -f $f ] && git add $f; done
           git commit -m "Editor notes" || true
           for i in 1 2 3; do git pull --rebase -X theirs && git push && exit 0; sleep 5; done
           echo "::error::Could not save spending"; exit 1
       - name: Publish the paper (one commit, always replaced, so the repo never grows)
+        if: steps.today.outputs.done != 'yes'
         run: |
           mkdir /tmp/pub && cp -r /tmp/out-new /tmp/pub/out && cd /tmp/pub
           git init -q -b edition
