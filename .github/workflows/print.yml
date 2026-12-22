@@ -30,12 +30,15 @@ jobs:
         run: |
           git config user.name "gat-times-bot"
           git config user.email "gat-times-bot@users.noreply.github.com"
+          cp -r out /tmp/out-new                               # the paper itself is published separately, below
+          git rm -rq --cached --ignore-unmatch out; rm -rf out
           for f in usage.json seen.json; do [ -f $f ] && git add $f; done
           git commit -m "Editor notes" || true
-          for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done
+          for i in 1 2 3; do git pull --rebase -X theirs && git push && exit 0; sleep 5; done
+          echo "::error::Could not save spending"; exit 1
       - name: Publish the paper (one commit, always replaced, so the repo never grows)
         run: |
-          mkdir /tmp/pub && cp -r out /tmp/pub/ && cd /tmp/pub
+          mkdir /tmp/pub && cp -r /tmp/out-new /tmp/pub/out && cd /tmp/pub
           git init -q -b edition
           git config user.name "gat-times-bot"
           git config user.email "gat-times-bot@users.noreply.github.com"
