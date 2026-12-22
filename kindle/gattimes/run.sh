@@ -1,5 +1,5 @@
 #!/bin/sh
-# The Morning Gat - reader for a jailbroken Kindle.            READER_VERSION=8
+# The Morning Gat - reader for a jailbroken Kindle.            READER_VERSION=9
 # Tap a headline to open it. Bottom bar: back / front page / next. Swipe left/right turns pages.
 # Power button sleeps and wakes as usual; the paper stays on screen while asleep.
 # CLOSE PAPER (front page, bottom left) returns to the normal Kindle home screen.
@@ -8,8 +8,8 @@ API="https://api.github.com/repos/$REPO/contents"
 BRANCH=edition                       # printed paper lives on its own branch
 DIR="${GAT_DIR:-/mnt/us/gattimes}"
 ED="$DIR/edition"; C="$DIR/cache"; UI="$ED/ui"
-CHECK_MINUTES=30; NIGHT_START=22; NIGHT_END=6
-PRINT_TIMES="0550 1210 1810"         # when a fresh edition should be ready
+CHECK_MINUTES=60; NIGHT_START=22; NIGHT_END=6
+PRINT_TIMES="0600 0715 0915"         # wake for the morning paper (later times cover a late print)
 IDLE_HOME=600                        # seconds without a tap before a new edition may replace the page
 mkdir -p "$C" "$ED"; echo $$ > "$DIR/run.pid"
 set_tz() { [ -s "$ED/tz.txt" ] && { TZ=$(cat "$ED/tz.txt"); export TZ; }; }
@@ -146,7 +146,7 @@ close_paper() {
 trap close_paper TERM INT
 
 # ---------- start
-MAIN=$$; log "start v8: touch=$TOUCH tz=${TZ:-unset} charging=$(prop isCharging)"
+MAIN=$$; log "start v9: touch=$TOUCH tz=${TZ:-unset} charging=$(prop isCharging)"
 rm -rf "$C/asleep" "$C/lock" "$C/restart" "$C/new"; echo front > "$C/cur"
 lipc-set-prop com.lab126.powerd preventScreenSaver 0 2>/dev/null                    # let the power button work
 stop lab126_gui 2>/dev/null || /etc/init.d/framework stop 2>/dev/null
