@@ -61,11 +61,21 @@
     },
     {
       "name": "Langley & Fraser Valley",
-      "max": 6,
+      "max": 8,
       "feeds": [
+        "index:https://fvcurrent.com/t/Langley",
+        "index:https://fvcurrent.com/archive",
+        "https://www.bing.com/news/search?q=%22Langley+City%22+BC&format=rss&qft=interval%3d%228%22",
+        "https://www.bing.com/news/search?q=%22Langley+Township%22&format=rss&qft=interval%3d%228%22",
+        "https://www.bing.com/news/search?q=%22Township+of+Langley%22&format=rss&qft=interval%3d%228%22",
+        "https://www.bing.com/news/search?q=%22Fort+Langley%22&format=rss&qft=interval%3d%228%22",
+        "https://www.bing.com/news/search?q=Langley+BC+RCMP&format=rss&qft=interval%3d%228%22",
+        "https://www.bing.com/news/search?q=Surrey+Langley+SkyTrain&format=rss&qft=interval%3d%228%22",
+        "https://www.bing.com/news/search?q=Aldergrove+BC&format=rss&qft=interval%3d%228%22",
         "https://www.bing.com/news/search?q=Langley+BC&format=rss&qft=interval%3d%228%22",
         "https://www.bing.com/news/search?q=%22Fraser+Valley%22+BC&format=rss&qft=interval%3d%228%22"
-      ]
+      ],
+      "consider": 24
     },
     {
       "name": "B.C.",
@@ -147,5 +157,51 @@
     "https://longreads.com/feed/",
     "https://thewalrus.ca/feed/",
     "https://www.theatlantic.com/feed/channel/ideas/"
-  ]
+  ],
+  "tagline": "LANGLEY  ·  EDITED FOR ONE READER",
+  "ai_edge": {
+    "tools": "a company ChatGPT Enterprise plan in the chat window, with no API access. Excel, PowerPoint and Outlook. On his own time he also builds apps with AI coding tools.",
+    "source_days": 21,
+    "chars_per_source": 7000,
+    "feeds": [
+      "https://www.oneusefulthing.org/feed",
+      "https://openai.com/news/rss.xml",
+      "https://simonwillison.net/atom/everything/"
+    ],
+    "pages": [
+      "https://help.openai.com/en/articles/10128477-chatgpt-enterprise-edu-release-notes"
+    ],
+    "course": [
+      "Make the AI interview you before it answers",
+      "Turn messy operational data into a decision, with the arithmetic shown",
+      "Red-team a proposal before an executive does",
+      "Build a reusable instruction set that makes every output sound like you",
+      "Get a one-page executive brief from a long thread or document, with sources marked",
+      "Give the AI your definition of a great result: rubrics and self-grading",
+      "Spreadsheet formulas and checks by description, then prove they are right",
+      "Find the root cause of a KPI miss with a structured investigation",
+      "Split a big job into a chain of small prompts with checkpoints",
+      "Use good and bad examples to lock in format and quality",
+      "Catch hallucinations: verification passes and confidence labels",
+      "Simulate the hard conversation: franchise owner, carrier or VP",
+      "Turn a recorded process or rough notes into a clean SOP",
+      "Compare options with weighted criteria you can defend",
+      "Deep research: scope it, steer it, audit the citations",
+      "Turn one analysis into three versions: executive, field and store",
+      "Scenario planning: best, worst and most likely, with triggers to watch",
+      "Write a brief an AI agent can finish without you",
+      "Use images: read a photo of a shelf, dock, chart or whiteboard",
+      "Extract structured tables from messy emails and PDFs",
+      "Build a pre-mortem and risk register in ten minutes",
+      "Prompt for judgement: make the AI commit, rank and justify",
+      "Design a small pilot with a baseline, a metric and a stop rule",
+      "Create a personal library of prompts worth keeping",
+      "Teach a colleague: package a workflow so others get the same result",
+      "Supervise long-running AI work: what to check, and when",
+      "Ask better follow-ups: the five that improve any first draft",
+      "Quantify the value of an AI time-saver so leadership believes it",
+      "Prototype a small tool by describing it in plain English",
+      "Spot which of your weekly tasks AI should do next"
+    ]
+  }
 }
