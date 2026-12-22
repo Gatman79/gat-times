@@ -1,6 +1,5 @@
 {
   "paper_name": "The Morning Gat",
-  "tagline": "LANGLEY \u00b7 EDITED FOR ONE READER",
   "timezone": "America/Vancouver",
   "width": 1264,
   "height": 1680,
@@ -21,7 +20,7 @@
     "usd_per_mtok_in": 0.1,
     "usd_per_mtok_out": 0.5,
     "max_prompt_chars": 240000,
-    "max_output_tokens": 4000,
+    "max_output_tokens": 8000,
     "chars_per_story": 1500
   },
   "weather": {
@@ -112,5 +111,41 @@
   "newsletter_into": {
     "AI Briefing": "AI Tools & Building",
     "Travel Deals": "Travel & Points"
-  }
+  },
+  "countdowns": [
+    [
+      "Christmas",
+      "12-25"
+    ],
+    [
+      "New Year's",
+      "01-01"
+    ],
+    [
+      "Family Day",
+      "2027-02-15"
+    ],
+    [
+      "Good Friday",
+      "2027-03-26"
+    ],
+    [
+      "BC Day",
+      "2027-08-02"
+    ],
+    [
+      "Your birthday",
+      "07-13"
+    ],
+    [
+      "Everest",
+      "2029-07-13"
+    ]
+  ],
+  "sunday_feeds": [
+    "https://aeon.co/feed.rss",
+    "https://longreads.com/feed/",
+    "https://thewalrus.ca/feed/",
+    "https://www.theatlantic.com/feed/channel/ideas/"
+  ]
 }

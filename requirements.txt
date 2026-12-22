@@ -1,3 +1,4 @@
 pillow
 trafilatura
 googlenewsdecoder
+tzdata
