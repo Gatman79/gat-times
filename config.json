@@ -20,7 +20,7 @@
     "usd_per_mtok_in": 0.1,
     "usd_per_mtok_out": 0.5,
     "max_prompt_chars": 240000,
-    "max_output_tokens": 8000,
+    "max_output_tokens": 24000,
     "chars_per_story": 1500
   },
   "weather": {
@@ -30,15 +30,15 @@
   "stocks": [
     [
       "Loblaw",
-      "L.TO"
+      "L"
     ],
     [
       "TSX",
-      "^GSPTSE"
+      "^TSX"
     ],
     [
       "US$1",
-      "USDCAD=X"
+      "USDCAD"
     ]
   ],
   "sections": [

@@ -10,7 +10,7 @@ plus out/edition.txt (so the Kindle can check cheaply for a new edition).
 
 Env (all optional): GMAIL_USER, GMAIL_APP_PASSWORD, ANTHROPIC_API_KEY
 """
-import json, sys, os, re, html, functools, hashlib, time, subprocess, datetime, imaplib, email, email.header, email.utils, tarfile, io, shutil
+import json, sys, os, re, html, functools, hashlib, itertools, time, datetime, imaplib, email, email.header, email.utils, tarfile, io, shutil
 import urllib.request, urllib.parse, xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from zoneinfo import ZoneInfo
@@ -33,6 +33,9 @@ def log(*a): print(*a, file=sys.stderr, flush=True)
 
 def get(url, timeout=20):
     return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=timeout).read()
+
+NAMES = {"theverge.com": "The Verge", "cbc.ca": "CBC News", "aeon.co": "Aeon", "longreads.com": "Longreads", "thewalrus.ca": "The Walrus", "theatlantic.com": "The Atlantic"}
+def site(link): h = urllib.parse.urlparse(link).netloc.lower().replace("www.", ""); return NAMES.get(h, h)
 
 def clean(t):
     t = re.sub(r"<[^>]+>", " ", html.unescape(t or ""))
@@ -62,13 +65,13 @@ def fetch_feed(url, limit, max_age_h):
         if "bing.com" in link and "url=" in link:   # Bing News wraps the real article URL
             link = urllib.parse.parse_qs(urllib.parse.urlparse(link).query).get("url", [link])[0]
             src = [e.text for e in it if e.tag.endswith("Source") and e.text]
-            source = src[0] if src else urllib.parse.urlparse(link).netloc.replace("www.", "")
+            source = src[0] if src else site(link)
         elif "news.google.com" in url:
             m = re.match(r"(.*) - ([^-]{2,40})$", title)
             if m: title, source = m.group(1), m.group(2)
             desc = ""
         elif not source:
-            source = urllib.parse.urlparse(link).netloc.replace("www.", "")
+            source = site(link)
         if title:
             out.append({"title": title, "dek": desc, "link": link.strip(), "source": source, "body": []})
         if len(out) >= limit: break
@@ -99,6 +102,10 @@ def extract_article(story):
         text = trafilatura.extract(downloaded, include_comments=False, include_tables=False, favor_precision=True) if downloaded else None
         if text:
             paras = [p.strip() for p in text.split("\n") if len(p.strip()) > 1 and not ART_JUNK.search(p)]
+            norm, had, uniq = lambda t: re.sub(r"\W+", "", t.lower()), {re.sub(r"\W+", "", story["title"].lower())}, []
+            for p in paras:
+                if norm(p) not in had: had.add(norm(p)); uniq.append(p)
+            paras = uniq
             if sum(len(p) for p in paras) > 400:
                 story["body"] = paras[:80]
                 if not story["dek"]: story["dek"] = paras[0][:300]
@@ -142,30 +149,12 @@ def fetch_weather():
 def fetch_quote():
     j = json.loads(get("https://zenquotes.io/api/today")); return {"q": j[0]["q"], "a": j[0]["a"]}
 
-GOOGLE_SYM = {"L.TO": "L:TSE", "^GSPTSE": "OSPTX:INDEXTSI", "USDCAD=X": "USD-CAD"}
-def parse_google(page):
-    """Google Finance: price, then an up/down arrow, then the % move, right after the page heading."""
-    i = page.find("<h1"); i = page.find('role="heading"') if i < 0 else i
-    t = re.sub(r"<(script|style)\b.*?</\1>", " ", page[max(i, 0):], flags=re.S)
-    t = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", t)))[:3000]
-    m = re.search(r"([0-9][0-9,]*\.[0-9]+) ?(?:arrow_(upward|downward) ?)?[+\-\u2212]?([0-9]+\.[0-9]+) ?%", t)
-    if not m: raise ValueError("price not found on page")
-    pct = float(m.group(3)); neg = m.group(2) == "downward" or (not m.group(2) and re.search(r"[\-\u2212]" + re.escape(m.group(3)), m.group(0)))
-    last = float(m.group(1).replace(",", "")); pct = -pct if neg else pct
-    return last, last / (1 + pct / 100)
-def _google(sym):
-    return parse_google(get(f"https://www.google.com/finance/quote/{GOOGLE_SYM.get(sym, sym)}?hl=en").decode("utf-8", "replace"))
-def _google_chrome(sym):   # same page through the real Chrome that GitHub's machines ship with
-    exe = shutil.which("google-chrome") or shutil.which("chromium")
-    if not exe: raise RuntimeError("no chrome")
-    r = subprocess.run([exe, "--headless=new", "--disable-gpu", "--virtual-time-budget=8000", "--dump-dom",
-                        f"https://www.google.com/finance/quote/{GOOGLE_SYM.get(sym, sym)}?hl=en"], capture_output=True, timeout=60)
-    return parse_google(r.stdout.decode("utf-8", "replace"))
-def _yahoo(sym):
-    j = json.loads(get(f"https://query2.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}?range=5d&interval=1d"))
-    r = j["chart"]["result"][0]
-    closes = [x for x in r["indicators"]["quote"][0]["close"] if x is not None]
-    return r["meta"].get("regularMarketPrice", closes[-1]), closes[-2] if len(closes) > 1 else closes[-1]
+def _tmx(sym):   # TMX Money, run by the Toronto exchange itself (delayed quotes, personal use)
+    q = "query getQuoteBySymbol($symbol: String, $locale: String) { getQuoteBySymbol(symbol: $symbol, locale: $locale) { price prevClose } }"
+    body = json.dumps({"operationName": "getQuoteBySymbol", "variables": {"symbol": sym, "locale": "en"}, "query": q}).encode()
+    rq = urllib.request.Request("https://app-money.tmx.com/graphql", data=body, headers={**UA, "content-type": "application/json", "locale": "en"})
+    d = json.loads(urllib.request.urlopen(rq, timeout=20).read())["data"]["getQuoteBySymbol"]
+    return float(d["price"]), float(d["prevClose"] or d["price"])
 def _boc_usdcad():
     j = json.loads(get("https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json?recent=2"))
     v = [float(o["FXUSDCAD"]["v"]) for o in j["observations"]]
@@ -173,12 +162,10 @@ def _boc_usdcad():
 def fetch_stocks():
     out = []
     for label, sym in CFG.get("stocks", []):
-        tries = [_google, _google_chrome, _yahoo] + ([_boc_usdcad] if sym == "USDCAD=X" else [])
-        for fn in tries:
-            try:
-                last, prev = fn(sym) if fn is not _boc_usdcad else fn()
-                out.append({"label": label, "price": last, "chg": (last - prev) / prev * 100 if prev else 0}); break
-            except Exception as e: log(f"stock {sym} via {fn.__name__} failed: {e}")
+        try:
+            last, prev = _boc_usdcad() if sym == "USDCAD" else _tmx(sym)
+            out.append({"label": label, "price": last, "chg": (last - prev) / prev * 100 if prev else 0})
+        except Exception as e: log(f"stock {sym} failed: {e}")
     missing = [l for l, _ in CFG.get("stocks", []) if l not in [o["label"] for o in out]]
     if missing: WARN.append("No price for " + ", ".join(missing))
     return out
@@ -352,7 +339,8 @@ STORIES:
 """
     prompt = (head + "\n\n".join(cands))[: ai["max_prompt_chars"]]
     for attempt in (1, 2):
-        body = json.dumps({"model": ai["model"], "max_tokens": ai["max_output_tokens"], "messages": [{"role": "user", "content": prompt}]}).encode()
+        body = json.dumps({"model": ai["model"], "max_tokens": ai["max_output_tokens"], "messages": [{"role": "user", "content": prompt}],
+                           **({"output_config": {"effort": "low"}} if attempt == 1 else {"thinking": {"type": "disabled"}})}).encode()   # thinking counts against max_tokens
         req = urllib.request.Request("https://api.anthropic.com/v1/messages", data=body, headers={
             "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
         try: r = json.loads(urllib.request.urlopen(req, timeout=180).read())
@@ -568,8 +556,9 @@ def render_front(book, secs, by_id, edit, weather, stocks, inbox=None):
     # stories: a lead with photo, then a two-column grid
     rowsn = (len(secs) + 2) // 3; btn_h = 62; btn_top = H - BAR - 16 - rowsn * (btn_h + 10); bottom = btn_top - 6
     picks = [by_id[i] for i in edit.get("picks", []) if i in by_id]
-    picks += [s for s in by_id.values() if s not in picks and s["body"] and not s.get("seen")][:8]
-    picks += [s for s in by_id.values() if s not in picks]
+    rows = [list(g) for _, g in itertools.groupby(by_id.values(), key=lambda s: s["sec"])]
+    mixed = [s for tier in itertools.zip_longest(*rows) for s in tier if s]
+    picks += [s for s in mixed if s not in picks and s["body"] and not s.get("seen")] ; picks += [s for s in mixed if s not in picks]
     if picks:
         li = next((i for i, s in enumerate(picks[:4]) if s.get("photo") is not None), 0); lead = picks.pop(li); y0 = y
         if lead.get("photo") is not None:
@@ -610,8 +599,9 @@ def render_front(book, secs, by_id, edit, weather, stocks, inbox=None):
         book.tap("front", (x - 5, yy - 5, x + bw + 5, yy + btn_h + 5), target)
     y = H - BAR; d.line([(0, y), (W, y)], fill=0, width=3); f = F("bold", 26)
     center(d, 0, W / 3, y + 26, "CLOSE PAPER", f); d.line([(W / 3, y + 16), (W / 3, H - 16)], fill=0, width=2)
-    note = ("Check: " + "; ".join(WARN)) if WARN else f"Printed {NOW.strftime('%-I:%M %p').lower()}   ·   power button to sleep"
-    center(d, W / 3, W, y + 28, fitted(d, note, F("bold" if WARN else "sans", 24), W * 2 / 3 - 40), F("bold" if WARN else "sans", 24))
+    if WARN:
+        for k, ln in enumerate(wrap(d, "CHECK: " + "; ".join(WARN), F("bold", 22), W * 2 / 3 - 40, 2)): center(d, W / 3, W, y + 14 + k * 29, ln, F("bold", 22))
+    else: center(d, W / 3, W, y + 28, f"Printed {NOW.strftime('%-I:%M %p').lower()}   ·   power button to sleep", F("sans", 24))
     book.map.insert(0, ("front", 0, H - BAR, W // 3, H + 40, "exit"))
     book.map.append(("front", -1, -1, 0, 0, "prev:front")); book.map.append(("front", -1, -1, 0, 0, "next:" + (secs[0][1] if secs else "front")))
     book.tap("front", (0, 0, W, H + 40), "front")            # empty space does nothing
@@ -688,7 +678,7 @@ def main():
         picks = (edit or {}).get("picks", [])
         kept.sort(key=lambda s: (s.get("id") not in picks, not s["body"], bool(s.get("seen")))); sec["stories"] = kept[: sec.get("max", 6)]
         for s in sec["stories"]:
-            s.setdefault("id", f"s{n}"); s["pid"] = f"a{n}"; n += 1
+            s.setdefault("id", f"s{n}"); s["pid"] = f"a{n}"; s["sec"] = sec["name"]; n += 1
             s["title"] = re.sub(r"\s+", " ", s["title"]); s["summary"] = (edit or {}).get("summaries", {}).get(s["id"], s.get("summary", "")); s["headline"] = (edit or {}).get("headlines", {}).get(s["id"])
     sections = [s for s in sections if s["stories"]]; by_id = {s["id"]: s for sec in sections for s in sec["stories"]}
     if not sample:
